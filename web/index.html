@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>BUTTERFLY · 校园决策实验室</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳转至工作区</a>
+  <aside class="sidebar">
+    <a class="brand" href="#sandbox" aria-label="BUTTERFLY 首页"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 21C5-5-7 18 17 28M20 21C35-5 47 18 23 28M18 25C-1 25 9 44 20 29M22 25C41 25 31 44 20 29M20 18v16"/></svg><span>BUTTERFLY<small>校园决策实验室</small></span></a>
+    <div class="side-label">WORKSPACE / 工作区</div>
+    <nav aria-label="主导航">
+      <a href="#sandbox" data-view="sandbox"><span class="nav-symbol" aria-hidden="true">◈</span> 决策沙盘 <small>SANDBOX</small></a>
+      <a href="#nexus" data-view="nexus"><span class="nav-symbol" aria-hidden="true">⌘</span> 证据网络 <small>NEXUS</small></a>
+      <a href="#timeline" data-view="timeline"><span class="nav-symbol" aria-hidden="true">≋</span> 实验档案 <small>TIMELINE</small></a>
+      <a href="#data" data-view="data"><span class="nav-symbol" aria-hidden="true">▥</span> 观测与验证 <small>DATA LAB</small></a>
+    </nav>
+    <div class="side-bottom"><span class="pill">RESEARCH PROTOTYPE</span><p>一个改变，<br>多种可能。</p><small>MODEL 0.1.0<br>LOCAL RESEARCH EDITION</small></div>
+  </aside>
+  <main id="main">
+    <header class="topbar"><span>校园系统 <span class="separator">/</span> <span id="breadcrumb">决策沙盘</span></span><span class="edition">合成校园 · 工作日午间</span></header>
+    <div class="workspace">
+      <div class="page-heading"><div><p class="eyebrow" id="eyebrow">SMALL DECISIONS. BIG CONSEQUENCES.</p><h1 id="page-title">在改变之前，看见影响。</h1><p id="page-description">从一次错峰下课，观察人流、排队和不同群体的时间成本。</p></div><button id="new-scenario" class="secondary">新建实验</button></div>
+      <div class="notice"><span class="notice-label">演示模型</span><span>当前校园、课表与参数均为假设，尚未经过实测校准。文献支持建模方法，不证明本校参数或结果。</span></div>
+      <div id="global-status" class="global-status" role="status" aria-live="polite">正在读取实验室…</div>
+
+      <section id="view-sandbox" class="view">
+        <div class="experiment-grid">
+          <form id="controls" class="panel controls">
+            <div class="panel-title"><h2>决策参数</h2><span class="micro">CONTROL</span></div>
+            <label for="scenario-name">实验名称</label><input id="scenario-name" maxlength="80" value="错峰下课 · 午间实验" required>
+            <div class="field"><label for="shift_minutes">受影响课程平移 <output id="shift_minutes-value">+20 min</output></label><input id="shift_minutes" name="shift_minutes" type="range" min="-30" max="45" step="5" value="20"><div class="range-ends"><span>提前 30 分钟</span><span>延后 45 分钟</span></div></div>
+            <div class="field"><label for="affected_percent">受影响学生 <output id="affected_percent-value">50%</output></label><input id="affected_percent" name="affected_percent" type="range" min="0" max="100" step="10" value="50"></div>
+            <div class="two-fields"><div><label for="west_windows">西苑窗口</label><input id="west_windows" name="west_windows" type="number" min="1" max="12" value="4" required></div><div><label for="east_windows">东苑窗口</label><input id="east_windows" name="east_windows" type="number" min="1" max="12" value="4" required></div></div>
+            <details><summary>实验设置与行为假设</summary><div class="details-fields">
+              <label for="population">学生人数（0–2000）</label><input id="population" name="population" type="number" min="0" max="2000" value="600" required>
+              <label for="service_seconds">服务耗时尺度（秒）</label><input id="service_seconds" name="service_seconds" type="number" min="15" max="120" step="1" value="45" required>
+              <label for="walking_speed">基础步速（米/秒）</label><input id="walking_speed" name="walking_speed" type="number" min="0.5" max="2" step="0.05" value="1.25" required>
+              <label for="queue_weight">队列信息选择权重</label><input id="queue_weight" name="queue_weight" type="number" min="0" max="3" step="0.1" value="1" required>
+              <label for="repetitions">随机重复次数（3–30）</label><input id="repetitions" name="repetitions" type="number" min="3" max="30" value="8" required>
+              <label for="seed">起始随机种子</label><input id="seed" name="seed" type="number" min="0" max="2147483647" value="42" required>
+            </div></details>
+            <p class="helper">对照基线：课程不平移，两食堂各 4 个窗口；其余行为参数与方案一致。</p>
+            <button type="submit" id="run-button" class="primary">运行并保存实验</button>
+            <p id="run-label" class="helper">每次运行生成独立版本，保留原始结果。</p>
+          </form>
+          <div class="panel atlas">
+            <div class="panel-title"><div><p class="eyebrow">ATLAS / 校园脉络</p><h2>一张地图，观察流动。</h2></div><span class="pill">示意路网 · 非真实地图</span></div>
+            <div class="map-container"><svg id="campus-map" viewBox="0 0 800 560" role="img" aria-label="合成校园路网，展示方案首轮实验的午餐行程"></svg><div class="map-caption"><span>━━ 可通行道路</span><span>┄┄ 台阶捷径</span><span class="amber-text">● 在途学生样本</span></div></div>
+            <div class="playback"><label for="map-time">实验时刻 <output id="map-clock">12:00</output></label><input id="map-time" type="range" min="0" max="180" step="1" value="60"><span class="helper">最多显示 100 人；首个随机种子</span></div>
+          </div>
+        </div>
+        <div id="metric-cards" class="metrics" aria-live="polite"></div>
+        <div class="analysis-grid">
+          <section class="panel"><div class="panel-title"><div><p class="eyebrow">PULSE / 运行脉搏</p><h2>排队压力如何转移？</h2></div><div class="legend"><span class="baseline-key">基线</span><span class="scenario-key">方案</span></div></div><div id="queue-chart" class="chart"></div><details><summary>查看曲线数据表</summary><div class="table-scroll" id="chart-table"></div></details><p class="helper">队列人数为每 5 分钟时点的快照；曲线来自首轮实验。</p></section>
+          <section class="panel"><div class="panel-title"><div><p class="eyebrow">PERSPECTIVE / 不同处境</p><h2>谁承担了时间成本？</h2></div></div><div id="group-results"></div><p class="helper">群体属性与 30/45 分钟预算为假设。时间预算超支不等同于真实迟到或满意度。</p></section>
+        </div>
+        <section class="panel sensitivity"><div class="panel-title"><div><p class="eyebrow">ROBUSTNESS / 敏感性</p><h2>换一个假设，结论还成立吗？</h2></div><div class="sensitivity-controls"><label for="sensitivity-parameter" class="sr-only">敏感性参数</label><select id="sensitivity-parameter"><option value="service_seconds">服务耗时尺度</option><option value="walking_speed">基础步速</option><option value="queue_weight">队列选择权重</option></select><button id="sensitivity-button" class="secondary">运行 ±20% 扫描</button></div></div><div id="sensitivity-results"><p class="helper">对已保存实验做单因素扫描；所有变体使用相同种子和重复次数。</p></div></section>
+        <div class="result-footer"><span id="result-meta">等待实验结果</span><div><button id="export-json" class="secondary" disabled>导出完整实验 JSON</button><button id="export-csv" class="secondary" disabled>导出指标 CSV</button></div></div>
+      </section>
+
+      <section id="view-nexus" class="view" hidden>
+        <div class="nexus-grid"><section class="panel"><div class="panel-title"><h2>影响机制与适用边界</h2><span class="micro">MODEL AS DATA</span></div><p class="helper">选择一条关系，查看实现、方法来源与尚未验证的假设。</p><div id="relations"></div></section><section class="panel" id="relation-detail"></section></div>
+        <section class="panel evidence-panel"><div class="panel-title"><h2>证据目录</h2><span class="micro">METHOD ≠ LOCAL EVIDENCE</span></div><div id="evidence-list" class="evidence-grid"></div></section>
+      </section>
+
+      <section id="view-timeline" class="view" hidden><section class="panel"><div class="panel-title"><h2>每次实验，都有来处。</h2><button id="refresh-history" class="secondary">刷新档案</button></div><p class="helper">读取历史结果会恢复其原始参数；再次运行会创建新版本。导出包含当时的模型和证据快照。</p><div id="history-list"></div></section></section>
+
+      <section id="view-data" class="view" hidden>
+        <div class="analysis-grid"><section class="panel"><p class="eyebrow">OBSERVATION / 现实入口</p><h2>先记录，再校准。</h2><p>导入匿名聚合观测，逐步建立模型的现实依据。不要填写个人身份或轨迹。</p><p class="helper">C1 = 西苑、C2 = 东苑；wait_minutes 使用 min，arrivals_5min 使用 persons。observed_at 为带时区的 ISO 时间。同一天只能属于一个数据集。</p><button id="download-template" class="secondary">下载 CSV 空白模板</button><label class="file-label" for="observation-file">选择已填写的 CSV</label><input id="observation-file" type="file" accept=".csv,text/csv"><button id="import-observations" class="primary">校验并导入观测</button><p id="import-status" role="status" aria-live="polite" class="helper"></p></section>
+        <section class="panel"><p class="eyebrow">VALIDATION / 可信程度</p><h2>让未知，保持可见。</h2><div id="validation-counts" class="validation-counts"></div><ol class="validation-steps"><li>程序核验：守恒、非负等待、相同输入复现。</li><li>概念审查：学生、食堂员工与无障碍群体共同质疑。</li><li>参数校准：用校准日拟合真实校园路网和行为。</li><li>独立验证：用留出日评估误差，事先约定阈值。</li></ol><p class="notice compact">当前仅实现观测存储与校验。尚未实现自动拟合、留出集误差评估或现实有效性认证。</p></section></div>
+      </section>
+      <footer class="app-footer"><span>BUTTERFLY · 证据驱动的校园决策实验</span><span>探索权衡，也看见我们尚不知道的部分。</span></footer>
+    </div>
+  </main>
+</body>
+</html>
